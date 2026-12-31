@@ -10,10 +10,10 @@ import { MATERIAL_IMPORTS } from '../core/material';
     <mat-card class="auth-card" style="max-width: 640px;">
       <mat-card-content>
         @if (success) {
-          <h1>Paiement en cours de confirmation</h1>
+          <mat-icon class="result-icon">check_circle</mat-icon>
+          <h1>Merci, paiement reçu</h1>
           <div class="info-box">
-            Stripe a bien traité votre paiement. MarketHub confirme la transaction via le webhook
-            sécurisé ; la mise à jour peut prendre quelques secondes.
+            La confirmation peut prendre quelques secondes. Inutile de payer une seconde fois.
           </div>
           @if (kind === 'rent') {
             <p>
@@ -27,14 +27,15 @@ import { MATERIAL_IMPORTS } from '../core/material';
             <a mat-flat-button color="primary" routerLink="/rentals">Mes locations</a>
           }
           @if (kind === 'order') {
-            <p>Votre commande passe à l'état payée dès confirmation du webhook.</p>
+            <p>Suivez l’état de votre commande dans « Mes commandes ».</p>
             <a mat-flat-button color="primary" routerLink="/orders">Mes commandes</a>
           }
         } @else {
+          <mat-icon class="result-icon">cancel</mat-icon>
           <h1>Paiement annulé</h1>
-          <div class="error-box">Aucun montant ne sera prélevé. Vous pouvez reprendre votre paiement depuis votre panier ou vos locations.</div>
+          <div class="error-box">Aucun montant n’a été prélevé. Une commande non payée reste en attente dans « Mes commandes », où vous pouvez l’annuler.</div>
           <div class="row">
-            <a mat-flat-button color="primary" routerLink="/cart">Retour au panier</a>
+            <a mat-flat-button color="primary" routerLink="/orders">Mes commandes</a>
             <a mat-stroked-button routerLink="/rentals">Mes locations</a>
           </div>
         }

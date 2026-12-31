@@ -28,8 +28,10 @@ function isoDate(date: Date): string {
   imports: [CommonModule, FormsModule, RouterLink, ...MATERIAL_IMPORTS],
   template: `
     <div class="page-header">
-      <h1>Catalogue</h1>
-      <span class="muted">{{ totalElements() }} produit(s)</span>
+      <div>
+        <h1>Achetez et louez entre particuliers</h1>
+        <p class="muted">{{ totalElements() }} produit(s) en vente. Besoin d’un objet quelques jours ? <a routerLink="/rental-items">Louez-le</a>.</p>
+      </div>
     </div>
 
     <div class="filters">
@@ -40,14 +42,14 @@ function isoDate(date: Date): string {
           <option [value]="c.slug">{{ c.name }}</option>
         }
       </select>
-      <input type="number" min="0" step="0.01" placeholder="Prix min (€)" [(ngModel)]="minPrice" />
-      <input type="number" min="0" step="0.01" placeholder="Prix max (€)" [(ngModel)]="maxPrice" />
+      <input type="number" min="0" step="0.01" placeholder="Prix min (€)" [(ngModel)]="minPrice" (keyup.enter)="search(0)" />
+      <input type="number" min="0" step="0.01" placeholder="Prix max (€)" [(ngModel)]="maxPrice" (keyup.enter)="search(0)" />
       <button mat-flat-button color="primary" (click)="search(0)">Rechercher</button>
       <button mat-button (click)="reset()">Réinitialiser</button>
     </div>
 
     @if (error()) { <div class="error-box">{{ error() }}</div> }
-    @if (message()) { <div class="success-box">{{ message() }}</div> }
+    @if (message()) { <div class="success-box toast" role="status">{{ message() }} <a routerLink="/cart">Voir le panier</a></div> }
 
     @if (loading()) {
       <mat-spinner diameter="32"></mat-spinner>
@@ -69,19 +71,24 @@ function isoDate(date: Date): string {
               {{ p.shopName }}@if (p.categoryName) { · {{ p.categoryName }} }
             </p>
             <p class="price">{{ money(p.priceCents) }}</p>
-            <p class="muted">Stock : {{ p.stock }}</p>
+            @if (p.stock <= 0) { <p class="stock out">Épuisé</p> }
+            @else if (p.stock <= 3) { <p class="stock">Plus que {{ p.stock }} en stock</p> }
           </mat-card-content>
           <mat-card-actions align="end">
             <a mat-button [routerLink]="['/products', p.id]">Détails</a>
             <button mat-flat-button color="primary" [disabled]="p.stock <= 0" (click)="addToCart(p)">
-              Ajouter
+              Ajouter au panier
             </button>
           </mat-card-actions>
         </mat-card>
       }
     </div>
     @if (!loading() && products().length === 0) {
-      <p class="muted">Aucun produit trouvé.</p>
+      <div class="empty">
+        <h2>Aucun produit ne correspond</h2>
+        <p>Essayez un autre mot ou élargissez la fourchette de prix.</p>
+        <button mat-stroked-button (click)="reset()">Effacer les filtres</button>
+      </div>
     }
 
     @if (totalPages() > 1) {

@@ -62,11 +62,7 @@ services:
       - "80:80"
       - "443:443"
 
-  localstripe:
-      image: adrienverge/localstripe:latest
-      container_name: localstripe
-      ports:
-        - "8420:8420"
+
 
 
 

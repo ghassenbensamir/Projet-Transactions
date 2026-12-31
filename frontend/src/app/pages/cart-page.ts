@@ -20,52 +20,57 @@ import { CreateOrderResult, TermsInfo } from '../core/models';
 
     @if (cart(); as c) {
       @if (c.items.length === 0) {
-        <mat-card><mat-card-content><p>Votre panier est vide.</p>
+        <div class="empty">
+          <h2>Votre panier est vide</h2>
+          <p>Les articles que vous ajoutez apparaîtront ici.</p>
           <a mat-flat-button color="primary" routerLink="/">Voir le catalogue</a>
-        </mat-card-content></mat-card>
+        </div>
       } @else {
-        <mat-card>
-          <mat-card-content>
-            @for (line of c.items; track line.id) {
-              <div class="line-item">
-                <div style="flex:1;">
-                  <a [routerLink]="['/products', line.productId]"><strong>{{ line.title }}</strong></a>
-                  <div class="muted">{{ money(line.unitPriceCents) }} · stock {{ line.availableStock }}</div>
+        <div class="cart-layout">
+          <mat-card>
+            <mat-card-content>
+              @for (line of c.items; track line.id) {
+                <div class="line-item">
+                  <div style="flex:1;">
+                    <a [routerLink]="['/products', line.productId]"><strong>{{ line.title }}</strong></a>
+                    <div class="muted">{{ money(line.unitPriceCents) }} · stock {{ line.availableStock }}</div>
+                  </div>
+                  <div class="row">
+                    <input type="number" min="0" [max]="line.availableStock" style="width: 76px; padding: 6px;"
+                           [(ngModel)]="line.quantity" [attr.aria-label]="'Quantité de ' + line.title" (change)="update(line.productId, line.quantity)" />
+                    <span class="price">{{ money(line.lineTotalCents) }}</span>
+                    <button mat-icon-button color="warn" (click)="remove(line.productId)" title="Retirer">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
                 </div>
-                <div class="row">
-                  <input type="number" min="0" [max]="line.availableStock" style="width: 76px; padding: 6px;"
-                         [(ngModel)]="line.quantity" (change)="update(line.productId, line.quantity)" />
-                  <span class="price">{{ money(line.lineTotalCents) }}</span>
-                  <button mat-icon-button color="warn" (click)="remove(line.productId)" title="Retirer">
-                    <mat-icon>delete</mat-icon>
-                  </button>
-                </div>
-              </div>
-            }
-            <div class="row" style="margin-top: 16px; justify-content: flex-end;">
-              <span>Total :</span>
-              <span class="price">{{ money(c.totalCents) }}</span>
-            </div>
-          </mat-card-content>
-        </mat-card>
+              }
+            </mat-card-content>
+          </mat-card>
 
-        @if (terms(); as t) {
-          <details style="margin: 18px 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 16px;">
-            <summary>Conditions générales de vente (version {{ t.version }})</summary>
-            <p style="white-space: pre-line">{{ t.content }}</p>
-          </details>
-        }
-        <label class="row" style="margin: 12px 0;">
-          <input type="checkbox" [(ngModel)]="termsAccepted" />
-          <span>J'accepte les conditions générales de vente</span>
-        </label>
-        <button mat-flat-button color="primary" (click)="checkout()" [disabled]="loading() || !termsAccepted">
-          Payer avec Stripe
-        </button>
-        <p class="muted">
-          Vous serez redirigé vers la page de paiement hébergée par Stripe (mode test). Aucune donnée
-          de carte n'est saisie ni stockée par MarketHub.
-        </p>
+          <aside class="summary">
+            <h2>Récapitulatif</h2>
+            <div class="total"><span>Total</span><strong>{{ money(c.totalCents) }}</strong></div>
+            @if (terms(); as t) {
+              <details class="terms">
+                <summary>Conditions générales de vente (version {{ t.version }})</summary>
+                <p style="white-space: pre-line">{{ t.content }}</p>
+              </details>
+            }
+            <label class="row" style="margin: 12px 0;">
+              <input type="checkbox" [(ngModel)]="termsAccepted" />
+              <span>J'accepte les conditions générales de vente</span>
+            </label>
+            <button mat-flat-button color="primary" (click)="checkout()" [disabled]="loading() || !termsAccepted">
+              {{ loading() ? 'Redirection…' : 'Payer ' + money(c.totalCents) }}
+            </button>
+            @if (!termsAccepted) { <p class="muted">Acceptez les conditions pour activer le paiement.</p> }
+            <p class="muted">
+              Vous serez redirigé vers la page de paiement hébergée par Stripe (mode test). Aucune donnée
+              de carte n'est saisie ni stockée par MarketHub.
+            </p>
+          </aside>
+        </div>
       }
     }
   `,
@@ -128,4 +133,3 @@ export class CartPage {
 
   protected readonly money = money;
 }
-
