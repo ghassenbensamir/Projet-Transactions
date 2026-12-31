@@ -1,0 +1,75 @@
+name: markethub
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-markethub}
+      POSTGRES_USER: ${POSTGRES_USER:-markethub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-markethub}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-markethub} -d ${POSTGRES_DB:-markethub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-markethub}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-markethub}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-markethub}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@markethub.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMeAdmin123!}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-https://localhost}
+      PKI_SIGNING_KEYSTORE: /app/pki/signing.p12
+      PKI_SIGNING_PASSWORD: ${PKI_SIGNING_PASSWORD:-}
+      PKI_TSA_KEYSTORE: /app/pki/tsa.p12
+      PKI_TSA_PASSWORD: ${PKI_TSA_PASSWORD:-}
+      PKI_BOOTSTRAP: ${PKI_BOOTSTRAP:-false}
+      CONTRACTS_DIR: /app/data/contracts
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+    volumes:
+      - backend-data:/app/data
+      - ./infra/pki:/app/pki:ro
+    expose:
+      - "8080"
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/frontend.Dockerfile
+    depends_on:
+      - backend
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/certs:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+
+  localstripe:
+      image: adrienverge/localstripe:latest
+      container_name: localstripe
+      ports:
+        - "8420:8420"
+
+
+
+volumes:
+  db-data:
+  backend-data:

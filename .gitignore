@@ -1,0 +1,43 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.p12
+*.pem
+*.key
+*.crt
+infra/certs/
+infra/pki/*.p12
+infra/pki/*.pem
+infra/pki/*.key
+infra/pki/*.csr
+infra/pki/*.crt
+infra/pki/*.srl
+
+# Runtime data
+data/
+backend/data/
+backend/pki/
+backend/target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Local tooling caches
+.m2repo/
+npm-cache/
+

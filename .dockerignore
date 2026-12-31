@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+**/target
+**/.git
+**/.github
+**/docs
+backend/data
+infra/certs
+infra/pki/out
+infra/pki/*.p12
+.env
+*.log
+frontend/.vscode

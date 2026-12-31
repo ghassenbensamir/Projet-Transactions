@@ -1,0 +1,51 @@
+<mat-toolbar color="primary" class="topbar">
+  <a routerLink="/" class="brand">MarketHub</a>
+  <nav class="nav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Produits</a>
+    <a routerLink="/rental-items" routerLinkActive="active">Locations</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/cart" routerLinkActive="active">
+        Panier
+        @if (cart.count() > 0) {
+          <span class="badge">{{ cart.count() }}</span>
+        }
+      </a>
+      <a routerLink="/orders" routerLinkActive="active">Commandes</a>
+      <a routerLink="/rentals" routerLinkActive="active">Mes locations</a>
+      @if (auth.isSeller()) {
+        <a routerLink="/seller" routerLinkActive="active">Vendeur</a>
+      }
+      @if (auth.isLender()) {
+        <a routerLink="/lender" routerLinkActive="active">Loueur</a>
+      }
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    }
+  </nav>
+  <span class="spacer"></span>
+  @if (auth.isLoggedIn()) {
+    <span class="user">
+      {{ auth.user()?.fullName }}
+      @if (auth.user()?.status === 'PENDING') {
+        <span class="badge warn">à valider</span>
+      }
+    </span>
+    <button mat-button class="logout" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      Déconnexion
+    </button>
+  } @else {
+    <a mat-button routerLink="/login">Connexion</a>
+    <a mat-button routerLink="/register">Inscription</a>
+  }
+</mat-toolbar>
+
+<main class="page">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  MarketHub — plateforme de vente et de location entre particuliers — paiements Stripe en mode test
+</footer>
+

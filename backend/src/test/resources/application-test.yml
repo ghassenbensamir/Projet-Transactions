@@ -1,0 +1,35 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  security:
+    jwt-secret: test-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+    refresh-cookie-secure: false
+  admin:
+    email: admin@test.local
+    password: Admin1234!
+  payments:
+    stripe-secret-key: sk_test_12345
+    stripe-webhook-secret: whsec_s3cr3t
+    frontend-base-url: http://localhost:4200
+  contracts:
+    dir: target/test-data/contracts
+  pki:
+    signing-keystore: target/test-data/pki/signing.p12
+    signing-password: test-signing-password
+    tsa-keystore: target/test-data/pki/tsa.p12
+    tsa-password: test-tsa-password
+    bootstrap: true
+  ordering:
+    expiry-check-initial-delay-ms: 3600000
+  rental:
+    expiry-check-initial-delay-ms: 3600000
+
+logging:
+  level:
+    org.springframework.modulith: INFO
+    org.hibernate.SQL: WARN
+
